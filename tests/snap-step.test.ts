@@ -28,7 +28,7 @@ describe('the status-bar snap step', () => {
     expect(canvas).not.toMatch(/\bconst SNAP\b/);
   });
 
-  for (const language of ['en', 'pt'] as const) {
+  for (const language of ['en', 'pt', 'zh'] as const) {
     it(`is not labelled as the top-bar Snap to Grid switch (${language})`, () => {
       const hint = translate(language, 'canvasDisplay.snapHint', { grid: '25 cm', fine: '10 cm' });
       const shortcut = translate(language, 'shortcuts.snap');
@@ -76,7 +76,7 @@ describe('the status-bar Snap button', () => {
     });
   });
 
-  for (const language of ['en', 'pt'] as const) {
+  for (const language of ['en', 'pt', 'zh'] as const) {
     it(`names the top-bar switch in its off title but never takes that name as its label (${language})`, () => {
       const snapSwitch = translate(language, 'toolbarView.snap');
       const status = snapStatus(tFor(language), off, 'metric');

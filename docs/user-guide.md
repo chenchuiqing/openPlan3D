@@ -3,7 +3,7 @@
 This guide describes the hosted editor at <https://app.openplan3d.com> as of
 October 2026. Menu, button and tool names are written exactly as they appear in
 the English interface (Settings → Appearance → Language switches the interface
-to Português). Shortcuts are written with Ctrl; on a Mac, Cmd works the same
+to Português or 中文). Shortcuts are written with Ctrl; on a Mac, Cmd works the same
 way.
 
 Contents
@@ -479,7 +479,7 @@ menu) has four tabs:
   walls** also decides the wall lengths printed by the PNG, SVG, DXF and PDF
   exports, and with **Dimensions** or **External Dimensions** off those exports
   leave the wall lengths out (see [section 11](#what-the-2d-exports-show)).
-- **Appearance**: **Language** (English, Português) and **Theme** (Light,
+- **Appearance**: **Language** (English, Português, 中文) and **Theme** (Light,
   Dark, System).
 - **AI**: **Gemini API Key** ("Required for AI-powered photorealistic
   rendering. Your key is stored locally in your browser only - never sent to
@@ -662,7 +662,8 @@ title block with the project name, floor name, description, date, units,
 "openplan3d.com" and "Created with OpenPlan3D", then **Room Schedule** pages
 (#, Room Name, Type, Area, Floor Texture) and a **3D Perspective View** page
 captured from the 3D view. These labels and the date follow the interface
-language (Portuguese: "Tabela de ambientes", "Vista 3D em perspectiva"). The 3D
+language (Portuguese: "Tabela de ambientes", "Vista 3D em perspectiva";
+Chinese: "房间明细表", "3D 透视视图"). The 3D
 page is only possible while the 3D view is open: switch to **3D**, wait for
 it to render, then choose **Export → Export as PDF**. Exporting from 2D gives
 "PDF exported without the 3D view — The floor plan was exported. Reopen the 3D

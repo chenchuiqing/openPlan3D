@@ -104,7 +104,7 @@ it('labels a placed custom model with its saved name on the printed sheet', () =
   const fillText = vi.fn();
   const context = new Proxy({ fillText, measureText: () => ({ width: 30 }) }, { get: (o, k) => o[k as keyof typeof o] ?? (() => {}) });
   const canvas = { width: 0, height: 0, getContext: () => context } as unknown as HTMLCanvasElement;
-  for (const language of ['en', 'pt'] as const) {
+  for (const language of ['en', 'pt', 'zh'] as const) {
     fillText.mockClear();
     renderPrintPage(canvas, project, options, language);
     const text = fillText.mock.calls.map(call => call[0]);

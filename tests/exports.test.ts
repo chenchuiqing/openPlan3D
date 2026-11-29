@@ -361,7 +361,7 @@ it('labels placed custom models with their saved name in SVG, DXF, PNG and PDF, 
   const project = placeCustomModel(source, 'credenza', { x: 100, y: 200 });
   const before = structuredClone(project);
   const svgs: string[] = [];
-  for (const language of ['en', 'pt'] as const) {
+  for (const language of ['en', 'pt', 'zh'] as const) {
     exportAsSVG(project, language);
     const svg = await downloaded.at(-1)!.text();
     expect(svg).toContain('>Walnut &amp; Oak &lt;Credenza&gt;</text>');

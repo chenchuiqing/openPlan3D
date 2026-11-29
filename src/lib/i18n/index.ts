@@ -1,12 +1,18 @@
 import { derived, writable } from 'svelte/store';
 import { en } from './locales/en';
 import { pt } from './locales/pt';
+import { zh } from './locales/zh';
 
-export type Locale = 'en' | 'pt';
+export type Locale = 'en' | 'pt' | 'zh';
 export type TranslationKey = keyof typeof en;
-const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, pt };
+const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, pt, zh };
 const preference = writable<Locale>('en');
-const isLocale = (value: unknown): value is Locale => value === 'en' || value === 'pt';
+const isLocale = (value: unknown): value is Locale => value === 'en' || value === 'pt' || value === 'zh';
+
+/** BCP 47 tag for locale-sensitive date and number formatting. */
+export function dateLocaleTag(language: Locale): string {
+  return language === 'pt' ? 'pt-BR' : language === 'zh' ? 'zh-CN' : 'en';
+}
 
 export function translate(language: Locale, key: TranslationKey, variables: Record<string, string | number> = {}): string {
   // Single-pass substitution preserves literal braces in user-provided values.

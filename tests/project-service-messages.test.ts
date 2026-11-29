@@ -163,13 +163,16 @@ describe('project service diagnostics', () => {
   });
   it.each(['restore.retry', 'package.retry', 'projectService.historyUnchanged'] as const)('translates the cause and %s outcome without losing unknown details', key => {
     const cause = storageErrorMessage({ name: 'QuotaExceededError' });
-    for (const sourceLocale of ['en', 'pt'] as const) {
+    for (const sourceLocale of ['en', 'pt', 'zh'] as const) {
       const message = `${cause} ${translate(sourceLocale, key)}`;
       expect(projectServiceMessage(message, 'pt')).toBe(`${translate('pt', 'projectService.storageFull')} ${translate('pt', key)}`);
       expect(projectServiceMessage(message, 'en')).toBe(`${cause} ${translate('en', key)}`);
+      expect(projectServiceMessage(message, 'zh')).toBe(`${translate('zh', 'projectService.storageFull')} ${translate('zh', key)}`);
     }
     expect(projectServiceMessage(`Unknown detail {name}. ${translate('en', key)}`, 'pt'))
       .toBe(`Unknown detail {name}. ${translate('pt', key)}`);
+    expect(projectServiceMessage(`Unknown detail {name}. ${translate('en', key)}`, 'zh'))
+      .toBe(`Unknown detail {name}. ${translate('zh', key)}`);
   });
   it('translates real storage failures and keeps the original English diagnostic', () => {
     const quota = storageErrorMessage({ name: 'QuotaExceededError' });

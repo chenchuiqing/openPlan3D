@@ -19,6 +19,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4188',
     viewport: { width: 1440, height: 900 },
+    // SSR now follows Accept-Language; pin it so English assertions do not depend on the host locale.
+    locale: 'en-US',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

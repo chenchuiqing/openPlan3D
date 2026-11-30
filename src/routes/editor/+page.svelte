@@ -10,6 +10,7 @@
   import { page } from '$app/state';
   import { reportLoadingFailure } from '$lib/services/deployment';
   import { currentProject, viewMode, selectedElementId, selectedRoomId, createDefaultProject, loadProject, selectedTool, placingFurnitureId, elevationWallId, elevationPickMode } from '$lib/stores/project';
+  import { preview3dOpen, setPreview3dOpen, restorePreview3d } from '$lib/stores/preview3d';
   import { USER_GUIDE_URL } from '$lib/stores/exportNotice';
   import { interchangeProjectName } from '$lib/utils/interchange';
   import { localStore, storageErrorMessage, downloadLibraryBackup } from '$lib/services/datastore';
@@ -45,6 +46,16 @@
   });
 
   let mode = $state<'2d' | '3d'>('2d');
+
+  // The floating 3D preview also needs Three.js, so it loads only once the user asks for it.
+  let Preview3D: any = $state(null);
+  $effect(() => {
+    if (mode === '2d' && $preview3dOpen && !Preview3D) {
+      import('$lib/components/editor/Preview3D.svelte').then(m => { Preview3D = m.default; }).catch(() => {
+        setPreview3dOpen(false);
+      });
+    }
+  });
   let ready = $state(false);
   let showHelp = $state(false);
   let shortcutCopyState = $state<'idle' | 'copying' | 'copied' | 'failed'>('idle');
@@ -177,6 +188,7 @@
   }
 
   onMount(() => {
+    restorePreview3d();
     void initializeEditor();
     // Local agent bridge (dev server only): agents read and edit this project; see docs/agent-bridge.md.
     const stopAgentBridge = startAgentBridge();
@@ -251,6 +263,9 @@
           {#if $elevationWallId}
             <!-- Integrated elevation view replaces the plan canvas area (sidebars stay) -->
             <ElevationView />
+          {/if}
+          {#if Preview3D && $preview3dOpen}
+            <Preview3D />
           {/if}
         {:else}
           {#if ThreeViewer}

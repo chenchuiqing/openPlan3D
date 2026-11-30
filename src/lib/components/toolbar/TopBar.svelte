@@ -22,6 +22,7 @@
   import { orderedFloors } from '$lib/utils/floors';
   import type { FloorPosition, FloorSeed } from '$lib/stores/project';
   import { currentProject, viewMode, undo, redo, addFloor, removeFloor, renameFloor, setActiveFloor, updateProjectName, createDefaultProject, snapEnabled, canvasZoom, canvasMinimumZoom, panMode, showFurnitureStore, layerVisibility, activeFloor, selectedElementId, elevationWallId, elevationPickMode } from '$lib/stores/project';
+  import { preview3dOpen, setPreview3dOpen } from '$lib/stores/preview3d';
   import { get } from 'svelte/store';
   import type { Floor } from '$lib/models/types';
   import { exportAsJSON } from '$lib/utils/export';
@@ -533,6 +534,21 @@
   </button>
 
   <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+
+  <!-- 3D preview toggle (2D only) — the floating viewer beside the plan and elevation -->
+  {#if mode === '2d'}
+    <button
+      onclick={() => setPreview3dOpen(!$preview3dOpen)}
+      class="p-1.5 rounded transition-colors {$preview3dOpen ? 'text-white bg-white/20' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}"
+      title={$t('preview3d.toggle')}
+      aria-label={$t('preview3d.toggle')}
+      aria-pressed={$preview3dOpen}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/>
+      </svg>
+    </button>
+  {/if}
 
   <!-- Plan / Elevation sub-toggle (2D only) — sits left of the 2D/3D pill so the
        two switches read as a family; mobile (<md) uses the overflow menu instead -->

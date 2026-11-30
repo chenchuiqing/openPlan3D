@@ -68,6 +68,8 @@ export const showFurnitureStore = writable<boolean>(true);
 export const selectedElementId = writable<string | null>(null);
 /** Multi-select: set of element IDs currently selected (used alongside selectedElementId for marquee/shift-click) */
 export const selectedElementIds = writable<Set<string>>(new Set());
+/** Which end of the selected wall stays put when its length changes; shared so the canvas can label A/B. */
+export const wallFixedEndpoint = writable<WallEndpoint>('start');
 export const viewMode = writable<'2d' | '3d'>('2d');
 
 // Undo / Redo

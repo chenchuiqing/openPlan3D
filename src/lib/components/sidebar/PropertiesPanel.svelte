@@ -12,7 +12,7 @@
   import type { DetailTarget } from '$lib/models/types';
   import { catalogAssetUrl } from '$lib/utils/catalogAssetUrl';
 
-  import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
+  import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId, wallFixedEndpoint } from '$lib/stores/project';
   import { wallLength as calcWallLength, MIN_WALL_LENGTH, type WallEndpoint } from '$lib/utils/wallEditing';
   import { openingOnWall } from '$lib/utils/wallProfiles';
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
@@ -68,10 +68,9 @@
   let selectedWindowWall = $derived((selectedWindow && floor?.walls?.find(w => w.id === selectedWindow.wallId)) ?? null);
 
   let wallLength = $derived(selectedWall ? Math.round(calcWallLength(selectedWall) * 1000) / 1000 : 0);
-  let fixedEndpoint = $state<WallEndpoint>('start');
   let wallLengthError = $state<string | null>(null);
   let invalidWallLength = $state(false);
-  $effect(() => { void selId; fixedEndpoint = 'start'; wallLengthError = null; invalidWallLength = false; });
+  $effect(() => { void selId; wallFixedEndpoint.set('start'); wallLengthError = null; invalidWallLength = false; });
 
   // Calculate door distances
   let doorDistFromA = $derived(selectedDoor && selectedDoorWall ? calcWallLength(selectedDoorWall) * selectedDoor.position : 0);
@@ -90,7 +89,7 @@
     if (parsed === null || parsed < MIN_WALL_LENGTH) {
       wallLengthError = null;
     } else if (input.value.trim() !== String(displayValue(current))) {
-      wallLengthError = resizeWallLength(selectedWall.id, parsed, fixedEndpoint);
+      wallLengthError = resizeWallLength(selectedWall.id, parsed, $wallFixedEndpoint);
     } else { wallLengthError = null; }
     input.value = String(displayValue(calcWallLength(selectedWall)));
   }
@@ -397,7 +396,7 @@
       <p class="text-xs text-gray-500">{$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.fixed')}</span>
-        <select bind:value={fixedEndpoint} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <select value={$wallFixedEndpoint} onchange={(e) => wallFixedEndpoint.set((e.currentTarget as HTMLSelectElement).value as WallEndpoint)} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
           <option value="start">{$t('wallProperties.start')}</option>
           <option value="end">{$t('wallProperties.end')}</option>
         </select>

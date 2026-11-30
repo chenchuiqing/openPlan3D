@@ -22,7 +22,7 @@ test('Portuguese wall length controls preserve connections and reject invalid dr
   const original = await exported();
   await length.fill('6.5025 m'); await length.press('Enter');
   await expect(length).toHaveValue('650.25');
-  await page.getByRole('combobox', { name: 'Manter fixo', exact: true }).selectOption('end');
+  await page.getByRole('combobox', { name: 'Extremidade fixa', exact: true }).selectOption('end');
   await length.fill('700.75'); await length.press('Enter');
   const edited = await exported();
   expect(edited.walls[0].start.x).toBeCloseTo(-50.5);

@@ -47,7 +47,7 @@ for (const width of [1440, 390]) {
     await expect(page.getByRole('application')).toContainText('1 room');
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
     await expect(length).toHaveValue('650.25');
-    await page.getByRole('combobox', { name: 'Keep fixed', exact: true }).selectOption('end');
+    await page.getByRole('combobox', { name: 'Fixed end', exact: true }).selectOption('end');
     await edit(page, 'Length (cm)', '700.75');
     await expect(length).toHaveValue('700.75');
     for (const value of ['', '0', '-10', '700 cm extra']) {

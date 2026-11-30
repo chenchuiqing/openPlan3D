@@ -150,6 +150,61 @@ export function drawGrid(
 
 // ── Wall drawing ─────────────────────────────────────────────────────
 
+/** A/B badges for the selected wall: the fixed end stays put, the other end moves on length edits. */
+export function drawWallEndpointLabels(
+  cs: CanvasState,
+  wall: Wall,
+  fixedEndpoint: 'start' | 'end',
+): void {
+  const { ctx } = cs;
+  const s = wts(cs, wall.start.x, wall.start.y);
+  const e = wts(cs, wall.end.x, wall.end.y);
+  const radius = 9;
+  const drawBadge = (pt: { x: number; y: number }, label: 'A' | 'B', fixed: boolean) => {
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = fixed ? '#3b82f6' : '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = fixed ? '#ffffff' : '#2563eb';
+    ctx.font = '600 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, pt.x, pt.y + 0.5);
+  };
+  drawBadge(s, 'A', fixedEndpoint === 'start');
+  drawBadge(e, 'B', fixedEndpoint === 'end');
+
+  if (wall.curvePoint) return;
+  const len = Math.hypot(e.x - s.x, e.y - s.y);
+  if (len < 1) return;
+  const ux = (e.x - s.x) / len;
+  const uy = (e.y - s.y) / len;
+  const moving = fixedEndpoint === 'start' ? e : s;
+  const dirX = fixedEndpoint === 'start' ? ux : -ux;
+  const dirY = fixedEndpoint === 'start' ? uy : -uy;
+  const from = { x: moving.x + dirX * 13, y: moving.y + dirY * 13 };
+  const tip = { x: moving.x + dirX * 24, y: moving.y + dirY * 24 };
+  ctx.strokeStyle = '#3b82f6';
+  ctx.fillStyle = '#3b82f6';
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(tip.x, tip.y);
+  ctx.stroke();
+  const angle = Math.atan2(dirY, dirX);
+  const head = 5;
+  ctx.beginPath();
+  ctx.moveTo(tip.x, tip.y);
+  ctx.lineTo(tip.x - Math.cos(angle - 0.5) * head, tip.y - Math.sin(angle - 0.5) * head);
+  ctx.lineTo(tip.x - Math.cos(angle + 0.5) * head, tip.y - Math.sin(angle + 0.5) * head);
+  ctx.closePath();
+  ctx.fill();
+}
+
 export function drawWall(
   cs: CanvasState,
   w: Wall,

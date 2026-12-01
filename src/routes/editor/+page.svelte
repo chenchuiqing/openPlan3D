@@ -379,6 +379,7 @@
                   '',
                   '── ' + $t('shortcuts.elements') + ' ──',
                   "R          " + $t('shortcuts.rotate'),
+                  "↑↓←→      " + $t('shortcuts.nudge'),
                   "Del/Back   " + $t('shortcuts.delete'),
                   "Ctrl+L     " + $t('shortcuts.lock'),
                   "Ctrl+G     " + $t('shortcuts.group'),
@@ -463,6 +464,7 @@
               </div>
               <div class="space-y-1.5 mb-5">
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.rotate')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">R</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.nudge')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">↑↓←→ / ⇧+↑↓←→</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.delete')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Del</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.lock')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+L</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.group')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+G</kbd></div>

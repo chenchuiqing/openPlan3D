@@ -1312,6 +1312,82 @@ export function moveWallParallel(id: string, dx: number, dy: number) {
   }
 }
 
+/**
+ * Keyboard nudge: translate every selected element by an exact world-space offset.
+ * Deliberately bypasses grid, wall and angle snapping so fine placement is possible.
+ * Openings stay on their wall, so they slide along it instead of moving freely.
+ */
+export function nudgeSelection(ids: ReadonlySet<string>, dx: number, dy: number): boolean {
+  if (!ids.size || (dx === 0 && dy === 0)) return false;
+  let moved = false;
+  mutate((f) => {
+    const shift = (p: Point): Point => ({ x: p.x + dx, y: p.y + dy });
+    const movingWalls = new Set(f.walls.filter((w) => ids.has(w.id)).map((w) => w.id));
+    for (const id of ids) {
+      const wall = f.walls.find((w) => w.id === id);
+      if (wall) {
+        wall.start = shift(wall.start);
+        wall.end = shift(wall.end);
+        if (wall.curvePoint) wall.curvePoint = shift(wall.curvePoint);
+        moved = true;
+        continue;
+      }
+      // An opening belongs to a wall: slide it along that wall unless the wall is moving too.
+      const opening = f.doors.find((d) => d.id === id) ?? f.windows.find((w) => w.id === id);
+      if (opening) {
+        const host = f.walls.find((w) => w.id === opening.wallId);
+        if (host && !host.curvePoint && !movingWalls.has(host.id)) {
+          const length = Math.hypot(host.end.x - host.start.x, host.end.y - host.start.y);
+          if (length >= 1) {
+            const along = (dx * (host.end.x - host.start.x) + dy * (host.end.y - host.start.y)) / length;
+            if (along !== 0) {
+              opening.position = Math.max(0.1, Math.min(0.9, opening.position + along / length));
+              moved = true;
+            }
+          }
+        }
+        continue;
+      }
+      const furniture = f.furniture.find((item) => item.id === id);
+      if (furniture) {
+        if (!furniture.locked) { furniture.position = shift(furniture.position); moved = true; }
+        continue;
+      }
+      const stair = f.stairs?.find((item) => item.id === id);
+      if (stair) { stair.position = shift(stair.position); moved = true; continue; }
+      const column = f.columns?.find((item) => item.id === id);
+      if (column) { column.position = shift(column.position); moved = true; continue; }
+      const entourage = f.entourage?.find((item) => item.id === id);
+      if (entourage) {
+        if (!entourage.locked) { entourage.position = shift(entourage.position); moved = true; }
+        continue;
+      }
+      const text = f.textAnnotations?.find((item) => item.id === id);
+      if (text) { text.x += dx; text.y += dy; moved = true; continue; }
+      const measurement = f.measurements?.find((item) => item.id === id);
+      if (measurement) {
+        measurement.x1 += dx; measurement.y1 += dy;
+        measurement.x2 += dx; measurement.y2 += dy;
+        moved = true;
+        continue;
+      }
+      const annotation = f.annotations?.find((item) => item.id === id);
+      if (annotation) {
+        annotation.x1 += dx; annotation.y1 += dy;
+        annotation.x2 += dx; annotation.y2 += dy;
+        moved = true;
+        continue;
+      }
+      const guide = f.guides?.find((item) => item.id === id);
+      if (guide) {
+        const step = guide.orientation === 'vertical' ? dx : dy;
+        if (step !== 0) { guide.position += step; moved = true; }
+      }
+    }
+  }, 'Nudged selection', `nudge:${[...ids].sort().join(',')}:${dx},${dy}`);
+  return moved;
+}
+
 /** An opening belongs to one wall, so a split cannot cross its interior. */
 export function wallSplitIntersectsOpening(id: string, t: number): boolean {
   const p = get(currentProject);

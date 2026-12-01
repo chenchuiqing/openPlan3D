@@ -503,13 +503,29 @@
   function resize() {
     const parent = canvas?.parentElement;
     if (!parent) return;
+    const previousWidth = width;
+    const previousHeight = height;
     width = parent.clientWidth;
     height = parent.clientHeight;
-    if (canvas) {
-      canvas.width = width;
-      canvas.height = height;
+    // A sidebar opening or closing (the properties panel appears the moment something is
+    // selected) resizes the canvas. The plan is drawn around the canvas centre, so without
+    // this the whole drawing would jump by half of the difference — a just-placed item would
+    // slide away from under the pointer.
+    if (zoom > 0) {
+      camX += (width - previousWidth) / (2 * zoom);
+      camY += (height - previousHeight) / (2 * zoom);
     }
-    markDirty();
+    const backingWidth = Math.round(width);
+    const backingHeight = Math.round(height);
+    if (canvas && (canvas.width !== backingWidth || canvas.height !== backingHeight)) {
+      canvas.width = backingWidth;
+      canvas.height = backingHeight;
+      // Setting the backing-store size clears the canvas. Repaint in this same frame, so the
+      // blank state is never painted — otherwise opening or closing a side panel flashes.
+      if (ctx) draw(); else markDirty();
+    } else {
+      markDirty();
+    }
   }
 
   function drawGrid() {
@@ -3537,27 +3553,7 @@
 
     // Canvas-specific Escape handling (before global shortcut eats it)
     if (e.code === 'Escape') {
-      splitBlocked = false;
-      calibrationMode.set(false);
-      calibrationPoints.set([]);
-      doorJoinMode.set(null);
-      finishCanvasGesture();
-      clearAuxiliarySelection();
-      selectedRoomId.set(null);
-      elevationPickMode.set(false);
-      wallStart = null; wallSequenceFirst = null; typedWallLength = '';
-      placingFurnitureId.set(null);
-      placingEntourageId.set(null);
-      placingStair.set(false);
-      placingColumn.set(false);
-      placingRotation.set(0);
-      editingTextAnnotationId = null;
-      textAnnotationMode = false;
-      measureStart = null;
-      measureEnd = null;
-      annotationStart = null;
-      marqueeStart = null;
-      marqueeEnd = null;
+      cancelToSelectTool();
     }
 
     // Select All (Ctrl+A / Cmd+A)
@@ -3753,6 +3749,48 @@
     markDirty();
   }
 
+  /** A tool is drawing or placing something, so a right-click must not cover it with a menu. */
+  function toolOperationActive(): boolean {
+    return measuring || annotating || textAnnotationMode || currentTool === 'wall' ||
+      currentTool === 'door' || currentTool === 'window' ||
+      currentPlacingId !== null || isPlacingStair || isPlacingColumn ||
+      currentEntourageDefId !== null || isCalibrating || pickingElevation || joinMode !== null;
+  }
+
+  /** Drops whatever a tool has not committed yet, keeping the tool itself armed. */
+  function cancelActiveOperation() {
+    finishCanvasGesture();
+    calibrationMode.set(false);
+    calibrationPoints.set([]);
+    doorJoinMode.set(null);
+    elevationPickMode.set(false);
+    wallStart = null; wallSequenceFirst = null; typedWallLength = '';
+    placingFurnitureId.set(null);
+    placingEntourageId.set(null);
+    placingStair.set(false);
+    placingColumn.set(false);
+    placingRotation.set(0);
+    measureStart = null;
+    measureEnd = null;
+    annotationStart = null;
+    marqueeStart = null;
+    marqueeEnd = null;
+    markDirty();
+  }
+
+  /** Esc and a right-click leave the canvas in the same state: no pending work, select tool on. */
+  function cancelToSelectTool() {
+    splitBlocked = false;
+    clearAuxiliarySelection();
+    selectedRoomId.set(null);
+    editingTextAnnotationId = null;
+    textAnnotationMode = false;
+    cancelActiveOperation();
+    selectedTool.set('select');
+    selectedElementId.set(null);
+    selectedElementIds.set(new Set());
+  }
+
   function openKeyboardContextMenu() {
     const floor = currentFloor;
     if (!floor) return;
@@ -3803,10 +3841,11 @@
   function onContextMenu(e: MouseEvent) {
     e.preventDefault();
 
-    // Keep right-click measurement available alongside clicks and taps.
-    if (measuring) {
-      const rect = canvas.getBoundingClientRect();
-      placeMeasurementPoint(screenToWorld(e.clientX - rect.left, e.clientY - rect.top));
+    // The canvas never opens the browser menu, and a tool that is mid-draw or mid-placement
+    // must not be covered by the canvas menu either: right-click cancels exactly like Esc,
+    // which also puts the select tool back so the pointer stops showing the placement cursor.
+    if (toolOperationActive()) {
+      cancelToSelectTool();
       return;
     }
 

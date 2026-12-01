@@ -234,9 +234,15 @@
     if (e.key === 'Escape' && showHelp) showHelp = false;
     if (e.key === 'l' && !mod && !e.altKey && !typing) showLayers = !showLayers;
   }
+  /** The editor is an application, not a document: no browser context menu anywhere in it.
+   *  Text fields keep theirs so copy and paste still work. */
+  function onEditorContextMenu(e: MouseEvent) {
+    if ((e.target as HTMLElement | null)?.closest('input, textarea, [contenteditable="true"]')) return;
+    e.preventDefault();
+  }
 </script>
 
-<svelte:window on:keydown={onEditorKeydown} />
+<svelte:window on:keydown={onEditorKeydown} oncontextmenu={onEditorContextMenu} />
 
 {#if ready}
   <div class="h-screen flex flex-col overflow-hidden">

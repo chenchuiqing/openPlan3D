@@ -596,6 +596,7 @@ export const zh = {
   "canvasHints.placeWindow": "点击放置窗",
   "canvasHints.furniture": "点击放置 · 滚动或按 R 旋转 ({angle}°) · 按 Esc 取消",
   "canvasHints.measure": "点击或点按两点进行测量 · 按 M 退出 · 按 Esc 取消",
+  "canvasHints.fineTune": "按住 Alt 可关闭吸附，自由微调",
   "canvasHints.text": "点击放置文字标签 · 按 Esc 取消",
   "canvasHints.annotateStart": "点击起点 · 按 N 退出 · 按 Esc 取消",
   "canvasHints.annotateEnd": "点击终点创建标注 · 按 N 退出 · 按 Esc 取消",

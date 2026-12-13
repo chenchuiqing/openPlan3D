@@ -596,6 +596,7 @@ export const pt = {
   "canvasHints.placeWindow": "Clique para posicionar a janela",
   "canvasHints.furniture": "Clique para posicionar · Role ou pressione R para girar ({angle}°) · Esc para cancelar",
   "canvasHints.measure": "Clique ou toque em dois pontos para medir · M para sair · Esc para cancelar",
+  "canvasHints.fineTune": "Segure Alt para desativar o encaixe e ajustar com precisão",
   "canvasHints.text": "Clique para posicionar o rótulo de texto · Esc para cancelar",
   "canvasHints.annotateStart": "Clique no primeiro ponto · N para sair · Esc para cancelar",
   "canvasHints.annotateEnd": "Clique no segundo ponto para criar a anotação · N para sair · Esc para cancelar",

@@ -3065,15 +3065,20 @@
     }
     if (draggingDimension) {
       const drag = draggingDimension;
+      // Alt: place the end at the pointer exactly, without the magnet or the snap step, so a
+      // measurement can be adjusted finely (the same free move a wall endpoint drag gets).
       if (drag.part !== 'line') {
-        const moved = moveLineEnd(drag.line, drag.part, magneticSnap(mousePos));
+        const moved = moveLineEnd(drag.line, drag.part, e.altKey ? mousePos : magneticSnap(mousePos));
         if (moved) setDimensionLine(drag.kind, drag.id, moved);
       } else if (drag.kind === 'annotation') {
         // Follow the pointer from where the line was grabbed, so a press on an extension line doesn't jump.
         const offset = drag.offset + dimensionOffsetAt(drag.line, mousePos) - dimensionOffsetAt(drag.line, drag.from);
         updateAnnotation(drag.id, { offset: Math.round(offset) });
       } else {
-        setDimensionLine(drag.kind, drag.id, translateLine(drag.line, { x: snap(mousePos.x - drag.from.x), y: snap(mousePos.y - drag.from.y) }));
+        const delta = e.altKey
+          ? { x: mousePos.x - drag.from.x, y: mousePos.y - drag.from.y }
+          : { x: snap(mousePos.x - drag.from.x), y: snap(mousePos.y - drag.from.y) };
+        setDimensionLine(drag.kind, drag.id, translateLine(drag.line, delta));
       }
     }
     if (draggingTextAnnotationId && currentFloor?.textAnnotations) {
@@ -4481,6 +4486,11 @@
   {#if measuring}
     <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-red-600 text-white px-3 py-1 rounded-full text-xs shadow">
       {$t('canvasHints.measure')}
+    </div>
+  {/if}
+  {#if draggingDimension}
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-sky-600 text-white px-3 py-1 rounded-full text-xs shadow">
+      {$t('canvasHints.fineTune')}
     </div>
   {/if}
   {#if textAnnotationMode}

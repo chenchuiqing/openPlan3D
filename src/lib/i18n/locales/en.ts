@@ -596,6 +596,7 @@ export const en = {
   "canvasHints.placeWindow": "Click to place window",
   "canvasHints.furniture": "Click to place · Scroll or R to rotate ({angle}°) · Esc to cancel",
   "canvasHints.measure": "Click or tap two points to measure · M to exit · Esc to cancel",
+  "canvasHints.fineTune": "Hold Alt to turn snapping off and fine-tune",
   "canvasHints.text": "Click to place text label · Esc to cancel",
   "canvasHints.annotateStart": "Click first point · N to exit · Esc to cancel",
   "canvasHints.annotateEnd": "Click second point to create annotation · N to exit · Esc to cancel",
